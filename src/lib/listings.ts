@@ -1,0 +1,116 @@
+import {
+  demoProperties,
+  isPropertyType,
+  isZone,
+  type Property,
+  type PropertyType,
+  type Transaction,
+  type Zone,
+} from "@/lib/properties";
+import { getPublicClient, isSupabaseConfigured, photoUrl } from "@/lib/supabase";
+
+/** Row shapes as stored in Supabase (snake_case). */
+export interface PropertyRow {
+  id: string;
+  slug: string;
+  title: string;
+  type: string;
+  transaction: string;
+  zone: string;
+  location: string;
+  price_mad: number | string;
+  price_eur: number | string | null;
+  area: number;
+  bedrooms: number;
+  bathrooms: number;
+  description: string;
+  features: string[] | null;
+  video_url: string | null;
+  is_featured: boolean;
+  status: "draft" | "published";
+  published_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PhotoRow {
+  id: string;
+  property_id: string;
+  path: string;
+  thumb_path: string;
+  width: number | null;
+  height: number | null;
+  position: number;
+}
+
+export const PROPERTY_COLUMNS =
+  "id, slug, title, type, transaction, zone, location, price_mad, price_eur, area, bedrooms, bathrooms, description, features, video_url, is_featured, status, published_at, created_at, updated_at";
+export const PHOTO_COLUMNS = "id, property_id, path, thumb_path, width, height, position";
+
+// Postgres numeric comes back as a string.
+const num = (v: number | string | null): number | null =>
+  v === null ? null : typeof v === "number" ? v : Number(v);
+
+export function sortPhotos<T extends { position: number }>(photos: T[]): T[] {
+  return [...photos].sort((a, b) => a.position - b.position);
+}
+
+/** Maps a database row to the shape used by the public pages (id = URL slug). */
+export function rowToProperty(row: PropertyRow, photos: PhotoRow[]): Property {
+  const ordered = sortPhotos(photos);
+  const gallery = ordered.map((p) => photoUrl(p.path));
+  const cover = ordered[0];
+  return {
+    id: row.slug,
+    title: row.title,
+    type: (isPropertyType(row.type) ? row.type : "Villa") as PropertyType,
+    transaction: (row.transaction === "location" ? "location" : "vente") as Transaction,
+    zone: (isZone(row.zone) ? row.zone : "Guéliz") as Zone,
+    location: row.location || row.zone,
+    priceMad: num(row.price_mad) ?? 0,
+    priceEur: num(row.price_eur),
+    bedrooms: row.bedrooms,
+    bathrooms: row.bathrooms,
+    area: row.area,
+    image: cover ? photoUrl(cover.thumb_path) : "/placeholder-property.svg",
+    gallery: gallery.length > 0 ? gallery : ["/placeholder-property.svg"],
+    description: row.description,
+    features: row.features ?? [],
+    featured: row.is_featured,
+    videoUrl: row.video_url,
+  };
+}
+
+type WithPhotos = PropertyRow & { property_photos: PhotoRow[] | null };
+
+/** Published properties, newest first. Falls back to examples when Supabase is not set up. */
+export async function listPublishedProperties(): Promise<Property[]> {
+  if (!isSupabaseConfigured) return demoProperties;
+  const { data, error } = await getPublicClient()
+    .from("properties")
+    .select(`${PROPERTY_COLUMNS}, property_photos(${PHOTO_COLUMNS})`)
+    .eq("status", "published")
+    .order("published_at", { ascending: false });
+  if (error) throw new Error(`Chargement des biens impossible : ${error.message}`);
+  return (data as unknown as WithPhotos[]).map((r) => rowToProperty(r, r.property_photos ?? []));
+}
+
+export async function getPublishedProperty(slug: string): Promise<Property | null> {
+  if (!isSupabaseConfigured) return demoProperties.find((p) => p.id === slug) ?? null;
+  const { data, error } = await getPublicClient()
+    .from("properties")
+    .select(`${PROPERTY_COLUMNS}, property_photos(${PHOTO_COLUMNS})`)
+    .eq("status", "published")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (error) throw new Error(`Chargement du bien impossible : ${error.message}`);
+  if (!data) return null;
+  const row = data as unknown as WithPhotos;
+  return rowToProperty(row, row.property_photos ?? []);
+}
+
+/** Home page selection: "coups de cœur" first, otherwise the latest listings. */
+export function pickHighlights(list: Property[], count = 3): Property[] {
+  const featured = list.filter((p) => p.featured);
+  return (featured.length > 0 ? featured : list).slice(0, count);
+}
