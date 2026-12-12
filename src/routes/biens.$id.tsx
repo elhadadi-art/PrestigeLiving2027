@@ -6,6 +6,7 @@ import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { formatPrice, formatPriceEur, PHONE_LINK, WHATSAPP_URL } from "@/lib/properties";
 import { getPublishedProperty } from "@/lib/listings";
 import { toEmbedUrl } from "@/lib/video";
+import { MortgageCalculator } from "@/components/site/MortgageCalculator";
 
 export const Route = createFileRoute("/biens/$id")({
   loader: async ({ params }) => {
@@ -149,27 +150,33 @@ function Detail() {
               </>
             )}
           </div>
-          <aside className="h-fit rounded-2xl bg-emerald-deep p-7 text-cream lg:sticky lg:top-6">
-            <p className="text-sm uppercase tracking-widest text-gold">
-              {p.transaction === "vente" ? "Prix de vente" : "Loyer"}
-            </p>
-            <p className="mt-1 font-display text-4xl">{formatPrice(p)}</p>
-            {eur && <p className="mt-1 text-lg text-cream/80">{eur}</p>}
-            <p className="mt-1 text-sm text-cream/70">{p.type}</p>
-            <a
-              href={`${WHATSAPP_URL}?text=${msg}`}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-6 flex items-center justify-center gap-2 rounded-full bg-gradient-gold px-5 py-3 font-semibold text-gold-foreground"
-            >
-              <WhatsAppIcon /> Demander une visite
-            </a>
-            <a
-              href={`tel:${PHONE_LINK}`}
-              className="mt-3 flex items-center justify-center gap-2 rounded-full border border-cream/30 px-5 py-3 font-semibold"
-            >
-              <Phone className="h-4 w-4" /> Appeler l'agence
-            </a>
+          {/* Price card and simulator scroll together with the property details. */}
+          <aside className="h-fit space-y-4 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto lg:-mx-3 lg:px-3 lg:pb-3">
+            <div className="rounded-2xl bg-emerald-deep p-7 text-cream">
+              <p className="text-sm uppercase tracking-widest text-gold">
+                {p.transaction === "vente" ? "Prix de vente" : "Loyer"}
+              </p>
+              <p className="mt-1 font-display text-4xl">{formatPrice(p)}</p>
+              {eur && <p className="mt-1 text-lg text-cream/80">{eur}</p>}
+              <p className="mt-1 text-sm text-cream/70">{p.type}</p>
+              <a
+                href={`${WHATSAPP_URL}?text=${msg}`}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-6 flex items-center justify-center gap-2 rounded-full bg-gradient-gold px-5 py-3 font-semibold text-gold-foreground"
+              >
+                <WhatsAppIcon /> Demander une visite
+              </a>
+              <a
+                href={`tel:${PHONE_LINK}`}
+                className="mt-3 flex items-center justify-center gap-2 rounded-full border border-cream/30 px-5 py-3 font-semibold"
+              >
+                <Phone className="h-4 w-4" /> Appeler l'agence
+              </a>
+            </div>
+            {p.transaction === "vente" && p.priceMad > 0 && (
+              <MortgageCalculator price={p.priceMad} title={p.title} />
+            )}
           </aside>
         </div>
       </section>
