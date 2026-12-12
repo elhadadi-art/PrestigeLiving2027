@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { explainSupabaseError } from "@/lib/listings";
 import { getAdminClient, isSupabaseConfigured } from "@/lib/supabase";
 
 export type AdminSession =
@@ -6,6 +7,7 @@ export type AdminSession =
   | { status: "unconfigured" }
   | { status: "signed-out" }
   | { status: "not-admin"; email: string }
+  | { status: "error"; message: string }
   | { status: "ready"; email: string; userId: string };
 
 interface AdminSessionValue {
@@ -22,7 +24,8 @@ async function resolve(userId: string, email: string): Promise<AdminSession> {
     .select("user_id")
     .eq("user_id", userId)
     .maybeSingle();
-  if (error || !data) return { status: "not-admin", email };
+  if (error) return { status: "error", message: explainSupabaseError(error) };
+  if (!data) return { status: "not-admin", email };
   return { status: "ready", email, userId };
 }
 
@@ -65,6 +68,7 @@ export function AdminSessionProvider({ children }: { children: ReactNode }) {
       return "Email ou mot de passe incorrect.";
     }
     if (/email not confirmed/i.test(error.message)) return "Adresse email non confirmée.";
+    if (/invalid api key|fetch|network/i.test(error.message)) return explainSupabaseError(error);
     return "Connexion impossible pour le moment. Réessayez dans un instant.";
   }, []);
 

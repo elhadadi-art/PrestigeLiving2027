@@ -54,6 +54,20 @@ export function AdminShell({ children }: { children: ReactNode }) {
       </Centered>
     );
   }
+  if (session.status === "error") {
+    return (
+      <Centered>
+        <h1 className="text-2xl">Base de données indisponible</h1>
+        <p className="mt-3 text-sm text-muted-foreground">{session.message}</p>
+        <button
+          onClick={() => void signOut()}
+          className="mt-6 rounded-full bg-emerald-deep px-5 py-2 text-sm font-semibold text-cream"
+        >
+          Se déconnecter
+        </button>
+      </Centered>
+    );
+  }
   if (session.status === "not-admin") {
     return (
       <Centered>

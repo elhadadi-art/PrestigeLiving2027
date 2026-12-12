@@ -12,7 +12,7 @@ import {
   type Transaction,
   type Zone,
 } from "@/lib/properties";
-import { listPublishedProperties } from "@/lib/listings";
+import { loadPublishedProperties } from "@/lib/listings";
 
 // Fields are explicitly set to undefined when invalid: the router merges validated values
 // over the raw query string, so simply omitting a key would let the bad value through.
@@ -46,14 +46,17 @@ export const Route = createFileRoute("/biens/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  loader: async () => ({ all: await listPublishedProperties() }),
+  loader: async () => {
+    const { properties, error } = await loadPublishedProperties();
+    return { all: properties, loadError: error };
+  },
   component: Biens,
 });
 
 function Biens() {
   const { type, transaction, quartier } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const { all } = Route.useLoaderData();
+  const { all, loadError } = Route.useLoaderData();
   const list = all.filter(
     (p) =>
       (!type || p.type === type) &&
@@ -152,7 +155,13 @@ function Biens() {
             <PropertyCard key={p.id} p={p} />
           ))}
         </div>
-        {list.length === 0 && (
+        {loadError && (
+          <p className="py-20 text-center text-muted-foreground">
+            Nos biens ne peuvent pas être affichés pour le moment. Contactez-nous par téléphone ou
+            WhatsApp : nous vous présenterons nos exclusivités.
+          </p>
+        )}
+        {list.length === 0 && !loadError && (
           <p className="py-20 text-center text-muted-foreground">
             Aucun bien ne correspond à ces critères pour le moment. Contactez-nous : nous avons
             aussi des biens hors marché.

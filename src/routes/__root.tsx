@@ -52,6 +52,12 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
         <p className="mt-2 text-sm text-muted-foreground">
           Une erreur est survenue de notre côté. Vous pouvez réessayer ou revenir à l'accueil.
         </p>
+        {import.meta.env.DEV && (
+          // Only while developing locally: the technical cause, to fix it quickly.
+          <pre className="mt-4 whitespace-pre-wrap rounded-md bg-muted p-3 text-left text-xs text-muted-foreground">
+            {error instanceof Error ? error.message : String(error)}
+          </pre>
+        )}
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {

@@ -13,8 +13,11 @@ Ce guide se suit une seule fois. Comptez environ 20 minutes.
 ## 2. Créer les tables, le stockage et les règles de sécurité
 
 1. Dans Supabase, ouvrez **SQL Editor**, puis **New query**.
-2. Copiez tout le contenu du fichier `supabase/migrations/20261209120000_listings.sql`, collez-le
-   et cliquez sur **Run**.
+2. Exécutez, dans cet ordre, chaque fichier du dossier `supabase/migrations/` : copiez tout son
+   contenu, collez-le dans une nouvelle requête et cliquez sur **Run**.
+   - `20261209120000_listings.sql` : tables, stockage et règles de sécurité ;
+   - `20261212170000_grants.sql` : droits d'accès aux tables. Sans lui, le site affiche
+     « permission denied for table properties ».
 3. Vérifiez dans **Table Editor** que les tables `properties`, `property_photos` et `admins`
    existent, et dans **Storage** que le bucket `property-photos` existe.
 

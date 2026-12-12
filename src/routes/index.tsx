@@ -32,7 +32,7 @@ import {
   WHATSAPP_URL,
   ZONES,
 } from "@/lib/properties";
-import { listPublishedProperties, pickHighlights } from "@/lib/listings";
+import { loadPublishedProperties, pickHighlights } from "@/lib/listings";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -52,7 +52,10 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  loader: async () => ({ highlights: pickHighlights(await listPublishedProperties()) }),
+  loader: async () => {
+    const { properties, error } = await loadPublishedProperties();
+    return { highlights: pickHighlights(properties), loadError: error };
+  },
   component: Index,
 });
 
@@ -63,7 +66,7 @@ function Index() {
   const [type, setType] = useState("");
   const [transaction, setTransaction] = useState("");
   const [quartier, setQuartier] = useState("");
-  const { highlights: featured } = Route.useLoaderData();
+  const { highlights: featured, loadError } = Route.useLoaderData();
 
   return (
     <main>
@@ -228,7 +231,13 @@ function Index() {
               {featured.map((p) => (
                 <PropertyCard key={p.id} p={p} />
               ))}
-              {featured.length === 0 && (
+              {loadError && (
+                <p className="text-muted-foreground md:col-span-3">
+                  Nos biens ne peuvent pas être affichés pour le moment. Contactez-nous directement
+                  : nous vous présenterons nos exclusivités.
+                </p>
+              )}
+              {featured.length === 0 && !loadError && (
                 <p className="text-muted-foreground md:col-span-3">
                   Nos prochains biens arrivent très bientôt. Contactez-nous pour connaître nos
                   exclusivités.

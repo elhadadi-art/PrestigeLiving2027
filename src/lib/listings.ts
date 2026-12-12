@@ -83,6 +83,41 @@ export function rowToProperty(row: PropertyRow, photos: PhotoRow[]): Property {
 
 type WithPhotos = PropertyRow & { property_photos: PhotoRow[] | null };
 
+/** Turns a Supabase error into the exact fix to apply (shown in the terminal and in /admin). */
+export function explainSupabaseError(
+  error: { message?: string | undefined; code?: string | undefined } | null,
+): string {
+  const message = error?.message ?? "";
+  const code = error?.code ?? "";
+  if (code === "PGRST205" || code === "42P01" || /schema cache|does not exist/i.test(message)) {
+    return "Les tables Supabase n'existent pas encore : exécutez supabase/migrations/20261209120000_listings.sql dans le SQL Editor (docs/SUPABASE.md, étape 2).";
+  }
+  if (/invalid api key|no api key|jwt|apikey/i.test(message) || code === "PGRST301") {
+    return "Clé Supabase refusée : vérifiez VITE_SUPABASE_PUBLISHABLE_KEY dans le fichier .env, puis relancez le site.";
+  }
+  if (/fetch failed|failed to fetch|network|enotfound|econnrefused/i.test(message)) {
+    return "Supabase est injoignable : vérifiez VITE_SUPABASE_URL dans le fichier .env (https://xxxx.supabase.co).";
+  }
+  return `Erreur Supabase : ${message || "inconnue"}`;
+}
+
+export interface ListingsResult {
+  properties: Property[];
+  /** Set when the listings could not be loaded; pages stay up and show a notice. */
+  error: string | null;
+}
+
+/** Never throws: a database problem must not take the whole site down. */
+export async function loadPublishedProperties(): Promise<ListingsResult> {
+  try {
+    return { properties: await listPublishedProperties(), error: null };
+  } catch (e) {
+    const error = e instanceof Error ? e.message : String(e);
+    console.error(`[Prestige Living] ${error}`);
+    return { properties: [], error };
+  }
+}
+
 /** Published properties, newest first. Falls back to examples when Supabase is not set up. */
 export async function listPublishedProperties(): Promise<Property[]> {
   if (!isSupabaseConfigured) return demoProperties;
@@ -91,7 +126,7 @@ export async function listPublishedProperties(): Promise<Property[]> {
     .select(`${PROPERTY_COLUMNS}, property_photos(${PHOTO_COLUMNS})`)
     .eq("status", "published")
     .order("published_at", { ascending: false });
-  if (error) throw new Error(`Chargement des biens impossible : ${error.message}`);
+  if (error) throw new Error(explainSupabaseError(error));
   return (data as unknown as WithPhotos[]).map((r) => rowToProperty(r, r.property_photos ?? []));
 }
 
@@ -103,7 +138,10 @@ export async function getPublishedProperty(slug: string): Promise<Property | nul
     .eq("status", "published")
     .eq("slug", slug)
     .maybeSingle();
-  if (error) throw new Error(`Chargement du bien impossible : ${error.message}`);
+  if (error) {
+    console.error(`[Prestige Living] ${explainSupabaseError(error)}`);
+    throw new Error(explainSupabaseError(error));
+  }
   if (!data) return null;
   const row = data as unknown as WithPhotos;
   return rowToProperty(row, row.property_photos ?? []);

@@ -42,6 +42,9 @@ function Login() {
             Supabase n'est pas configuré : voir docs/SUPABASE.md.
           </p>
         )}
+        {session.status === "error" && (
+          <p className="mt-4 rounded-lg bg-destructive/20 p-3 text-sm">{session.message}</p>
+        )}
         {session.status === "not-admin" && (
           <p className="mt-4 rounded-lg bg-destructive/20 p-3 text-sm">
             Ce compte n'a pas accès à l'administration.
