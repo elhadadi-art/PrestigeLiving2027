@@ -1,8 +1,6 @@
 # Prestige Living
 
-Site vitrine de Prestige Living, agence immobilière de prestige à Marrakech : villas de luxe, penthouses, appartements, riads et résidences d'exception, à la vente, à la location et en investissement.
-
-Villas, appartements, riads et terrains sélectionnés avec soin pour un investissement sûr et durable à Marrakech.
+Site vitrine de Prestige Living, agence immobilière de prestige à Marrakech : villas, appartements, riads et terrains, à la vente, à la location et en investissement.
 
 ## Stack technique
 
