@@ -92,6 +92,9 @@ export function explainSupabaseError(
   if (code === "PGRST205" || code === "42P01" || /schema cache|does not exist/i.test(message)) {
     return "Les tables Supabase n'existent pas encore : exécutez supabase/migrations/20261209120000_listings.sql dans le SQL Editor (docs/SUPABASE.md, étape 2).";
   }
+  if (code === "42501" || /permission denied/i.test(message)) {
+    return "Droits d'accès Supabase manquants : exécutez supabase/migrations/20261212170000_grants.sql dans le SQL Editor (docs/SUPABASE.md, étape 2).";
+  }
   if (/invalid api key|no api key|jwt|apikey/i.test(message) || code === "PGRST301") {
     return "Clé Supabase refusée : vérifiez VITE_SUPABASE_PUBLISHABLE_KEY dans le fichier .env, puis relancez le site.";
   }

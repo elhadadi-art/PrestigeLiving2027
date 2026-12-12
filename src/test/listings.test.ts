@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { pickHighlights, rowToProperty, type PhotoRow, type PropertyRow } from "@/lib/listings";
+import {
+  explainSupabaseError,
+  pickHighlights,
+  rowToProperty,
+  type PhotoRow,
+  type PropertyRow,
+} from "@/lib/listings";
 import { demoProperties } from "@/lib/properties";
 
 const row: PropertyRow = {
@@ -47,6 +53,22 @@ describe("rowToProperty", () => {
 
   it("shows a placeholder when a property has no photo", () => {
     expect(rowToProperty(row, []).image).toBe("/placeholder-property.svg");
+  });
+});
+
+describe("explainSupabaseError", () => {
+  it("points to the grants migration when a table privilege is missing (42501)", () => {
+    const fix = /20261212170000_grants\.sql/;
+    expect(
+      explainSupabaseError({ code: "42501", message: "permission denied for table properties" }),
+    ).toMatch(fix);
+    // The code alone is enough, and so is the message alone.
+    expect(explainSupabaseError({ code: "42501", message: "" })).toMatch(fix);
+    expect(explainSupabaseError({ message: "permission denied for table admins" })).toMatch(fix);
+  });
+
+  it("keeps the generic message for unknown errors", () => {
+    expect(explainSupabaseError({ message: "boom" })).toBe("Erreur Supabase : boom");
   });
 });
 
