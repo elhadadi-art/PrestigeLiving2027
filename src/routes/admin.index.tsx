@@ -14,7 +14,7 @@ import {
   setStatus,
   type AdminProperty,
 } from "@/lib/admin/api";
-import { formatPrice, PROPERTY_TYPES } from "@/lib/properties";
+import { formatPrice, isSaleStatus, PROPERTY_TYPES, SALE_STATUS_LABEL } from "@/lib/properties";
 import { photoUrl } from "@/lib/supabase";
 
 export const Route = createFileRoute("/admin/")({
@@ -188,6 +188,11 @@ function PropertyList() {
                   })}
                 </p>
                 <StatusBadge status={p.status} />
+                {isSaleStatus(p.sale_status) && p.sale_status !== "available" && (
+                  <span className="rounded-full bg-gold/20 px-3 py-1 text-xs font-semibold text-gold-foreground">
+                    {SALE_STATUS_LABEL[p.sale_status]}
+                  </span>
+                )}
                 <div className="flex items-center gap-1">
                   <IconButton
                     label={p.is_featured ? "Retirer des coups de cœur" : "Mettre en coup de cœur"}

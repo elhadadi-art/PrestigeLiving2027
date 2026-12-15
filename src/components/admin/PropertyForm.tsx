@@ -6,7 +6,13 @@ import {
   type PropertyFormValues,
   type PropertyPayload,
 } from "@/lib/admin/form";
-import { FEATURE_PRESETS, PROPERTY_TYPES, ZONES } from "@/lib/properties";
+import {
+  FEATURE_PRESETS,
+  PROPERTY_TYPES,
+  SALE_STATUS_LABEL,
+  SALE_STATUSES,
+  ZONES,
+} from "@/lib/properties";
 import { toEmbedUrl } from "@/lib/video";
 
 const inputCls =
@@ -139,6 +145,24 @@ export function PropertyForm({
           >
             <option value="vente">Vente</option>
             <option value="location">Location</option>
+          </select>
+        </Field>
+        <Field
+          label="Statut de commercialisation"
+          error={errors.saleStatus}
+          hint="« Vendu » ou « Loué » : le bien passe dans Nos réalisations, sans prix affiché."
+          className="md:col-span-2"
+        >
+          <select
+            value={values.saleStatus}
+            onChange={(e) => set("saleStatus", e.target.value)}
+            className={inputCls}
+          >
+            {SALE_STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {SALE_STATUS_LABEL[s]}
+              </option>
+            ))}
           </select>
         </Field>
         <Field

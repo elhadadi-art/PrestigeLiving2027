@@ -1,6 +1,7 @@
 import {
   demoProperties,
   isPropertyType,
+  isSaleStatus,
   isZone,
   type Property,
   type PropertyType,
@@ -28,6 +29,9 @@ export interface PropertyRow {
   video_url: string | null;
   is_featured: boolean;
   status: "draft" | "published";
+  sale_status: string;
+  sold_at: string | null;
+  source_ref: string | null;
   published_at: string | null;
   created_at: string;
   updated_at: string;
@@ -44,7 +48,7 @@ export interface PhotoRow {
 }
 
 export const PROPERTY_COLUMNS =
-  "id, slug, title, type, transaction, zone, location, price_mad, price_eur, area, bedrooms, bathrooms, description, features, video_url, is_featured, status, published_at, created_at, updated_at";
+  "id, slug, title, type, transaction, zone, location, price_mad, price_eur, area, bedrooms, bathrooms, description, features, video_url, is_featured, status, sale_status, sold_at, source_ref, published_at, created_at, updated_at";
 export const PHOTO_COLUMNS = "id, property_id, path, thumb_path, width, height, position";
 
 // Postgres numeric comes back as a string.
@@ -78,6 +82,7 @@ export function rowToProperty(row: PropertyRow, photos: PhotoRow[]): Property {
     features: row.features ?? [],
     featured: row.is_featured,
     videoUrl: row.video_url,
+    saleStatus: isSaleStatus(row.sale_status) ? row.sale_status : "available",
   };
 }
 

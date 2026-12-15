@@ -14,6 +14,7 @@ import { Route as AProposRouteImport } from './routes/a-propos'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as InvestirRouteImport } from './routes/investir'
+import { Route as RealisationsRouteImport } from './routes/realisations'
 import { Route as VendreRouteImport } from './routes/vendre'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminConnexionRouteImport } from './routes/admin.connexion'
@@ -45,6 +46,11 @@ const ContactRoute = ContactRouteImport.update({
 const InvestirRoute = InvestirRouteImport.update({
   id: '/investir',
   path: '/investir',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RealisationsRoute = RealisationsRouteImport.update({
+  id: '/realisations',
+  path: '/realisations',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VendreRoute = VendreRouteImport.update({
@@ -89,6 +95,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/contact': typeof ContactRoute
   '/investir': typeof InvestirRoute
+  '/realisations': typeof RealisationsRoute
   '/vendre': typeof VendreRoute
   '/admin/connexion': typeof AdminConnexionRoute
   '/biens/$id': typeof BiensIdRoute
@@ -102,6 +109,7 @@ export interface FileRoutesByTo {
   '/a-propos': typeof AProposRoute
   '/contact': typeof ContactRoute
   '/investir': typeof InvestirRoute
+  '/realisations': typeof RealisationsRoute
   '/vendre': typeof VendreRoute
   '/admin/connexion': typeof AdminConnexionRoute
   '/biens/$id': typeof BiensIdRoute
@@ -117,6 +125,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/contact': typeof ContactRoute
   '/investir': typeof InvestirRoute
+  '/realisations': typeof RealisationsRoute
   '/vendre': typeof VendreRoute
   '/admin/connexion': typeof AdminConnexionRoute
   '/biens/$id': typeof BiensIdRoute
@@ -133,6 +142,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/contact'
     | '/investir'
+    | '/realisations'
     | '/vendre'
     | '/admin/connexion'
     | '/biens/$id'
@@ -146,6 +156,7 @@ export interface FileRouteTypes {
     | '/a-propos'
     | '/contact'
     | '/investir'
+    | '/realisations'
     | '/vendre'
     | '/admin/connexion'
     | '/biens/$id'
@@ -160,6 +171,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/contact'
     | '/investir'
+    | '/realisations'
     | '/vendre'
     | '/admin/connexion'
     | '/biens/$id'
@@ -175,6 +187,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   ContactRoute: typeof ContactRoute
   InvestirRoute: typeof InvestirRoute
+  RealisationsRoute: typeof RealisationsRoute
   VendreRoute: typeof VendreRoute
   BiensIdRoute: typeof BiensIdRoute
   BiensIndexRoute: typeof BiensIndexRoute
@@ -215,6 +228,13 @@ declare module '@tanstack/react-router' {
       path: '/investir'
       fullPath: '/investir'
       preLoaderRoute: typeof InvestirRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/realisations': {
+      id: '/realisations'
+      path: '/realisations'
+      fullPath: '/realisations'
+      preLoaderRoute: typeof RealisationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/vendre': {
@@ -291,6 +311,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   ContactRoute: ContactRoute,
   InvestirRoute: InvestirRoute,
+  RealisationsRoute: RealisationsRoute,
   VendreRoute: VendreRoute,
   BiensIdRoute: BiensIdRoute,
   BiensIndexRoute: BiensIndexRoute,

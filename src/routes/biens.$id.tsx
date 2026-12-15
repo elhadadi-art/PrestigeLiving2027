@@ -3,7 +3,14 @@ import { ArrowLeft, Bath, BedDouble, Check, MapPin, Maximize, Phone } from "luci
 import { useState } from "react";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
-import { formatPrice, formatPriceEur, PHONE_LINK, WHATSAPP_URL } from "@/lib/properties";
+import {
+  formatPrice,
+  formatPriceEur,
+  isClosed,
+  PHONE_LINK,
+  SALE_STATUS_LABEL,
+  WHATSAPP_URL,
+} from "@/lib/properties";
 import { getPublishedProperty } from "@/lib/listings";
 import { toEmbedUrl } from "@/lib/video";
 import { MortgageCalculator } from "@/components/site/MortgageCalculator";
@@ -57,10 +64,13 @@ export const Route = createFileRoute("/biens/$id")({
 function Detail() {
   const { property: p } = Route.useLoaderData();
   const [active, setActive] = useState(0);
-  const eur = formatPriceEur(p);
+  const closed = isClosed(p);
+  const eur = closed ? null : formatPriceEur(p);
   const video = toEmbedUrl(p.videoUrl);
   const msg = encodeURIComponent(
-    `Bonjour Prestige Living, je suis intéressé(e) par « ${p.title} » (${p.location}).`,
+    closed
+      ? `Bonjour Prestige Living, je cherche un bien similaire à « ${p.title} » (${p.location}).`
+      : `Bonjour Prestige Living, je suis intéressé(e) par « ${p.title} » (${p.location}).`,
   );
   return (
     <main>
@@ -154,9 +164,18 @@ function Detail() {
           <aside className="h-fit space-y-4 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto lg:-mx-3 lg:px-3 lg:pb-3">
             <div className="rounded-2xl bg-emerald-deep p-7 text-cream">
               <p className="text-sm uppercase tracking-widest text-gold">
-                {p.transaction === "vente" ? "Prix de vente" : "Loyer"}
+                {closed
+                  ? "Réalisation Prestige Living"
+                  : p.transaction === "vente"
+                    ? "Prix de vente"
+                    : "Loyer"}
               </p>
-              <p className="mt-1 font-display text-4xl">{formatPrice(p)}</p>
+              <p className="mt-1 font-display text-4xl">
+                {closed ? SALE_STATUS_LABEL[p.saleStatus] : formatPrice(p)}
+              </p>
+              {p.saleStatus === "under_offer" && (
+                <p className="mt-1 text-sm font-semibold text-gold">Sous offre</p>
+              )}
               {eur && <p className="mt-1 text-lg text-cream/80">{eur}</p>}
               <p className="mt-1 text-sm text-cream/70">{p.type}</p>
               <a
@@ -165,7 +184,7 @@ function Detail() {
                 rel="noreferrer"
                 className="mt-6 flex items-center justify-center gap-2 rounded-full bg-gradient-gold px-5 py-3 font-semibold text-gold-foreground"
               >
-                <WhatsAppIcon /> Demander une visite
+                <WhatsAppIcon /> {closed ? "Je cherche un bien similaire" : "Demander une visite"}
               </a>
               <a
                 href={`tel:${PHONE_LINK}`}
@@ -174,7 +193,7 @@ function Detail() {
                 <Phone className="h-4 w-4" /> Appeler l'agence
               </a>
             </div>
-            {p.transaction === "vente" && p.priceMad > 0 && (
+            {p.transaction === "vente" && p.priceMad > 0 && !closed && (
               <MortgageCalculator price={p.priceMad} title={p.title} />
             )}
           </aside>

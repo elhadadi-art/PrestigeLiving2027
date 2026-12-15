@@ -25,6 +25,7 @@ import { LogoMark } from "@/components/site/Logo";
 import { PropertyCard } from "@/components/site/PropertyCard";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import {
+  isClosed,
   isPropertyType,
   isZone,
   PHONE_DISPLAY,
@@ -54,7 +55,12 @@ export const Route = createFileRoute("/")({
   }),
   loader: async () => {
     const { properties, error } = await loadPublishedProperties();
-    return { highlights: pickHighlights(properties), loadError: error };
+    const available = properties.filter((p) => !isClosed(p));
+    return {
+      highlights: pickHighlights(available),
+      recentlyClosed: properties.filter(isClosed).slice(0, 3),
+      loadError: error,
+    };
   },
   component: Index,
 });
@@ -66,7 +72,7 @@ function Index() {
   const [type, setType] = useState("");
   const [transaction, setTransaction] = useState("");
   const [quartier, setQuartier] = useState("");
-  const { highlights: featured, loadError } = Route.useLoaderData();
+  const { highlights: featured, recentlyClosed, loadError } = Route.useLoaderData();
 
   return (
     <main>
@@ -283,6 +289,30 @@ function Index() {
           </aside>
         </div>
       </section>
+
+      {recentlyClosed.length > 0 && (
+        <section className="mx-auto max-w-7xl px-6 pb-20">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="flex items-center gap-3 text-sm font-semibold uppercase tracking-[0.2em] text-gold">
+                Nos réalisations <span className="h-px w-12 bg-gold" />
+              </p>
+              <h2 className="mt-2 text-3xl md:text-4xl">Récemment vendus par Prestige Living</h2>
+            </div>
+            <Link
+              to="/realisations"
+              className="inline-flex items-center gap-2 rounded-full border border-gold px-5 py-2 text-sm font-medium transition-colors hover:bg-gold"
+            >
+              Toutes nos réalisations <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+          <div className="mt-8 grid gap-6 md:grid-cols-3">
+            {recentlyClosed.map((p) => (
+              <PropertyCard key={p.id} p={p} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* SERVICES */}
       <section className="bg-secondary py-20">

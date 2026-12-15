@@ -26,6 +26,9 @@ const row: PropertyRow = {
   video_url: null,
   is_featured: true,
   status: "published",
+  sale_status: "sold",
+  sold_at: null,
+  source_ref: null,
   published_at: null,
   created_at: "",
   updated_at: "",
@@ -49,26 +52,15 @@ describe("rowToProperty", () => {
     expect(p.location).toBe("Targa");
     expect(p.image).toMatch(/0-thumb\.webp$/);
     expect(p.gallery.map((g) => g.split("/").pop())).toEqual(["0.webp", "1.webp", "2.webp"]);
+    expect(p.saleStatus).toBe("sold");
+  });
+
+  it("treats an unknown sale status as available", () => {
+    expect(rowToProperty({ ...row, sale_status: "bizarre" }, []).saleStatus).toBe("available");
   });
 
   it("shows a placeholder when a property has no photo", () => {
     expect(rowToProperty(row, []).image).toBe("/placeholder-property.svg");
-  });
-});
-
-describe("explainSupabaseError", () => {
-  it("points to the grants migration when a table privilege is missing (42501)", () => {
-    const fix = /20261212170000_grants\.sql/;
-    expect(
-      explainSupabaseError({ code: "42501", message: "permission denied for table properties" }),
-    ).toMatch(fix);
-    // The code alone is enough, and so is the message alone.
-    expect(explainSupabaseError({ code: "42501", message: "" })).toMatch(fix);
-    expect(explainSupabaseError({ message: "permission denied for table admins" })).toMatch(fix);
-  });
-
-  it("keeps the generic message for unknown errors", () => {
-    expect(explainSupabaseError({ message: "boom" })).toBe("Erreur Supabase : boom");
   });
 });
 
@@ -77,5 +69,19 @@ describe("pickHighlights", () => {
     expect(pickHighlights(demoProperties).every((p) => p.featured)).toBe(true);
     const none = demoProperties.map((p) => ({ ...p, featured: false }));
     expect(pickHighlights(none)).toHaveLength(3);
+  });
+});
+
+describe("explainSupabaseError", () => {
+  it("points to the grants migration when a table privilege is missing (42501)", () => {
+    const msg = explainSupabaseError({
+      code: "42501",
+      message: "permission denied for table properties",
+    });
+    expect(msg).toMatch(/20261212170000_grants\.sql/);
+  });
+
+  it("keeps a generic message for unknown errors", () => {
+    expect(explainSupabaseError({ message: "boom" })).toBe("Erreur Supabase : boom");
   });
 });

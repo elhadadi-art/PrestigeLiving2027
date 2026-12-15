@@ -1,9 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import heroVilla from "@/assets/hero-villa.jpg";
 import { PageHero } from "@/components/site/PageHero";
 import { PropertyCard } from "@/components/site/PropertyCard";
-import { MapPin } from "lucide-react";
+import { ArrowRight, MapPin } from "lucide-react";
 import {
+  isClosed,
   isPropertyType,
   isZone,
   PROPERTY_TYPES,
@@ -57,8 +58,11 @@ function Biens() {
   const { type, transaction, quartier } = Route.useSearch();
   const navigate = Route.useNavigate();
   const { all, loadError } = Route.useLoaderData();
+  // Sold and rented properties live on /realisations, not in the search results.
+  const hasClosed = all.some(isClosed);
   const list = all.filter(
     (p) =>
+      !isClosed(p) &&
       (!type || p.type === type) &&
       (!transaction || p.transaction === transaction) &&
       (!quartier || p.zone === quartier),
@@ -166,6 +170,14 @@ function Biens() {
             Aucun bien ne correspond à ces critères pour le moment. Contactez-nous : nous avons
             aussi des biens hors marché.
           </p>
+        )}
+        {hasClosed && (
+          <Link
+            to="/realisations"
+            className="mt-12 flex items-center justify-center gap-2 text-sm font-semibold text-emerald underline-offset-4 hover:underline"
+          >
+            Découvrez nos biens déjà vendus et loués <ArrowRight className="h-4 w-4" />
+          </Link>
         )}
       </section>
     </main>

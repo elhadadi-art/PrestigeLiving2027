@@ -54,6 +54,27 @@ export interface Property {
   featured: boolean;
   /** YouTube or Vimeo link. */
   videoUrl: string | null;
+  /** Commercial status: sold and rented properties appear in "Nos réalisations". */
+  saleStatus: SaleStatus;
+}
+
+export const SALE_STATUSES = ["available", "under_offer", "sold", "rented"] as const;
+export type SaleStatus = (typeof SALE_STATUSES)[number];
+
+export const SALE_STATUS_LABEL: Record<SaleStatus, string> = {
+  available: "Disponible",
+  under_offer: "Sous offre",
+  sold: "Vendu",
+  rented: "Loué",
+};
+
+export function isSaleStatus(value: unknown): value is SaleStatus {
+  return typeof value === "string" && (SALE_STATUSES as readonly string[]).includes(value);
+}
+
+/** Sold or rented: no longer on the market. */
+export function isClosed(p: Pick<Property, "saleStatus">): boolean {
+  return p.saleStatus === "sold" || p.saleStatus === "rented";
 }
 
 /** Equipment offered as checkboxes in /admin. Custom items can be added too. */
@@ -109,6 +130,7 @@ export const properties: Property[] = [
     ],
     featured: true,
     videoUrl: null,
+    saleStatus: "available",
   },
   {
     id: "appartement-moderne-gueliz",
@@ -129,6 +151,7 @@ export const properties: Property[] = [
     features: ["Terrasse", "Résidence sécurisée", "Piscine commune", "Parking", "Climatisation"],
     featured: true,
     videoUrl: null,
+    saleStatus: "available",
   },
   {
     id: "riad-de-charme-medina",
@@ -155,6 +178,7 @@ export const properties: Property[] = [
     ],
     featured: true,
     videoUrl: null,
+    saleStatus: "available",
   },
   {
     id: "appartement-terrasse-avenue-mohammed-vi",
@@ -175,6 +199,7 @@ export const properties: Property[] = [
     features: ["Piscine sur le toit", "Vue Atlas", "Ascenseur privé", "Conciergerie", "Domotique"],
     featured: false,
     videoUrl: null,
+    saleStatus: "available",
   },
   {
     id: "villa-contemporaine-amelkis",
@@ -201,6 +226,7 @@ export const properties: Property[] = [
     ],
     featured: false,
     videoUrl: null,
+    saleStatus: "available",
   },
   {
     id: "duplex-prestige-targa",
@@ -221,6 +247,7 @@ export const properties: Property[] = [
     features: ["Spa", "Résidence fermée", "Jardins", "Double séjour", "Cheminée"],
     featured: false,
     videoUrl: null,
+    saleStatus: "available",
   },
 ];
 

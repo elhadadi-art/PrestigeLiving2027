@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PROPERTY_TYPES, ZONES } from "@/lib/properties";
+import { PROPERTY_TYPES, SALE_STATUSES, ZONES } from "@/lib/properties";
 import type { PropertyRow } from "@/lib/listings";
 import { toEmbedUrl } from "@/lib/video";
 
@@ -19,6 +19,7 @@ export interface PropertyFormValues {
   features: string[];
   videoUrl: string;
   isFeatured: boolean;
+  saleStatus: string;
 }
 
 export const emptyForm: PropertyFormValues = {
@@ -36,6 +37,7 @@ export const emptyForm: PropertyFormValues = {
   features: [],
   videoUrl: "",
   isFeatured: false,
+  saleStatus: "available",
 };
 
 /** Accepts "4 500 000", "4.500.000", "4500000,50"… Returns NaN when not a number. */
@@ -101,6 +103,7 @@ export const propertySchema = z.object({
       message: "Collez un lien YouTube ou Vimeo valide.",
     }),
   isFeatured: z.boolean(),
+  saleStatus: z.enum(SALE_STATUSES, { message: "Choisissez un statut de commercialisation." }),
 });
 
 export type PropertyFormErrors = Partial<Record<keyof PropertyFormValues, string>>;
@@ -120,6 +123,7 @@ export type PropertyPayload = Pick<
   | "features"
   | "video_url"
   | "is_featured"
+  | "sale_status"
 > & { price_mad: number; price_eur: number | null };
 
 export type ValidationResult =
@@ -155,6 +159,7 @@ export function validateProperty(values: PropertyFormValues): ValidationResult {
       features,
       video_url: v.videoUrl === "" ? null : v.videoUrl,
       is_featured: v.isFeatured,
+      sale_status: v.saleStatus,
     },
   };
 }
@@ -176,6 +181,7 @@ export function rowToForm(row: PropertyRow): PropertyFormValues {
     features: row.features ?? [],
     videoUrl: row.video_url ?? "",
     isFeatured: row.is_featured,
+    saleStatus: row.sale_status ?? "available",
   };
 }
 

@@ -20,6 +20,9 @@ dist-ssr
 .wrangler/
 .dev.vars
 
+# Import of the old prestigeliving.ma listings (scripts/import-prestigeliving.mjs)
+scripts/import-data.json
+
 # Environment (Supabase keys)
 .env
 .env.*
